@@ -1,0 +1,25 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   top.html:ホーム画面(/admin/top)
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   表示する関数:application/admin/views.py の top()
+
+   ■ 実行の流れ
+     ① GET /admin/top                  ← top() がこの画面を返す
+     ② url_for('books.book_list')      ← '/books/' になる
+     ③ リンクを押すと、その機能の画面へ移動する #}
+
+{# 土台の base.html を引き継ぐ #}
+{% extends "base.html" %}
+{% block content %}
+    <h2>ホーム</h2>
+    <div>
+        <p>図書館貸出管理アプリへようこそ。</p>
+        {# 各機能へのリンクの一覧 #}
+        <ul>
+            <li><a href="{{ url_for('books.book_list') }}">本の一覧・管理</a></li>
+            <li><a href="{{ url_for('users.user_list') }}">利用者の一覧・管理</a></li>
+            <li><a href="{{ url_for('borrow.borrow_list') }}">貸出中の本一覧</a></li>
+            <li><a href="{{ url_for('borrow.new') }}">新規貸出</a></li>
+        </ul>
+    </div>
+{% endblock %}

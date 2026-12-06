@@ -1,0 +1,32 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   books/edit.html:本の編集(/books/番号/edit)
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   表示する関数:application/books/views.py の edit()
+   受け取る値  :form(今の値が入った BookForm)、book(編集中の本)
+
+   ■ 実行の流れ
+     ① GET /books/1/edit               ← edit(1) が form と book(本 1)を渡す
+     ② 欄に今の値が出る                ← title 欄に '買い物'、stock 欄に 2
+     ③ url_for('books.edit', book_id=book.book_id)  ← '/books/1/edit'
+     ④ 在庫を 5 にして「登録」         ← 保存して /books/ へ移動 #}
+
+{# 土台の base.html を引き継ぐ #}
+{% extends "base.html" %}
+{% block content %}
+    <h2>本の編集</h2>
+    {# 入力欄を表示する部品を読み込む #}
+    {% from "_formhelpers.html" import render_field %}
+    {# 送り先には、編集中の本の番号が入る #}
+    <form method="POST" action="{{ url_for('books.edit', book_id=book.book_id) }}" novalidate>
+        {# CSRF 対策の合言葉 #}
+        {{ form.hidden_tag() }}
+        {{ render_field(form.title) }}
+        {{ render_field(form.author) }}
+        {{ render_field(form.genre) }}
+        {{ render_field(form.stock) }}
+        {# 「登録」ボタン #}
+        {{ form.submit }}
+    </form>
+    {# 一覧へ戻る #}
+    <a href="{{ url_for('books.book_list') }}">戻る</a>
+{% endblock %}

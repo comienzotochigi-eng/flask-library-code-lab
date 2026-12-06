@@ -1,0 +1,11 @@
+# このアプリが使うライブラリと、動作を確認した版
+#   入れ方:pip install -r requirements.txt
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.3
+SQLAlchemy==2.0.52
+Flask-WTF==1.3.0
+WTForms==3.0.1
+Flask-Login==0.6.3
+Flask-Migrate==4.0.4
+Werkzeug==3.1.9
+email_validator==2.0.0.post2

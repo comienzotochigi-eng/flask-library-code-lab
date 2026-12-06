@@ -1,0 +1,47 @@
+/* 「書くサポート」の画面。VSCode の横に、細い窓で置いて使う */
+body.nav { height: auto; }
+.nv-top { position: sticky; top: 0; z-index: 10; background: var(--card); border-bottom: 1px solid var(--line); padding: 8px 14px; }
+.nv-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nv-row + .nv-row { margin-top: 6px; }
+.sp { flex: 1; }
+#nvStep { flex: 1; min-width: 0; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; }
+.nv-bar { height: 8px; border-radius: 99px; background: var(--soft); margin-top: 8px; overflow: hidden; }
+#nvBarFill { height: 100%; width: 0; background: var(--ok); transition: width .3s; }
+.nv-main { max-width: 760px; margin: 0 auto; padding: 14px 14px 60px; }
+.nv-main .card { padding: 14px 16px; margin-top: 12px; }
+.nv-head { font-size: 12.5px; font-weight: 700; color: var(--sub); letter-spacing: .03em; }
+.nv-path { font-size: 13px; line-height: 1.9; }
+.nv-path code { background: var(--soft); padding: 1px 7px; border-radius: 5px; }
+.nv-kind { display: inline-block; margin-top: 8px; padding: 1px 10px; border-radius: 99px; background: var(--accent); color: #fff; font-size: 12.5px; font-weight: 700; }
+.nv-what { font-size: 18px; font-weight: 700; margin-top: 4px; line-height: 1.5; word-break: break-word; }
+.nv-code { margin: 8px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--code-bg); color: var(--code-text); font-size: 14px; white-space: pre; overflow-x: auto; }
+.nv-code .ws { color: var(--code-dim); }
+.nv-code mark { background: #ffd166; color: #1d2130; border-radius: 3px; }
+.nv-sec { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 10px; }
+.nv-sec > b { display: inline-block; font-size: 15px; padding: 1px 10px; border-radius: 6px; background: var(--accent-bg); color: var(--accent); margin-bottom: 4px; }
+.nv-sec p { margin: 4px 0 0; font-size: 15.5px; line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
+/* 役割と「この行の解説」は、最初に読む所。ほかの項目より大きく、色を付ける */
+.nv-sec.key { margin-top: 16px; padding: 14px 16px; border: 2px solid var(--accent); border-left-width: 8px; background: var(--accent-bg); }
+.nv-sec.key > b { font-size: 18px; padding: 3px 14px; background: var(--accent); color: var(--card); }
+.nv-sec.key p { margin-top: 8px; font-size: 17.5px; line-height: 1.9; }
+.nv-alert { margin-top: 10px; border-radius: 10px; padding: 10px 12px; background: var(--warn-bg); border: 1px solid var(--warn); }
+.nv-alert .nv-code { font-size: 13px; margin-top: 4px; }
+.nv-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.nv-full { margin-top: 10px; }
+.nv-map { list-style: none; margin: 8px 0 0; padding: 0; }
+.nv-map li button { display: flex; gap: 8px; align-items: baseline; width: 100%; text-align: left; border: 0; background: none; padding: 3px 6px; border-radius: 6px; }
+.nv-map li button:hover { background: var(--soft); }
+.nv-map li.sel button { background: var(--accent-bg); outline: 2px solid var(--accent); }
+.nv-map .st { width: 1.4em; flex: none; text-align: center; font-weight: 800; color: var(--sub); }
+.nv-map li.done .st { color: var(--ok); }
+.nv-map li.warn .st { color: var(--warn); }
+.nv-map li.next .st { color: var(--accent); }
+.nv-map li.old { opacity: .55; }
+.nv-map .tx { font: 12.5px/1.6 Consolas, "Cascadia Mono", monospace; white-space: pre; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+.nv-map .kd { font-size: 11.5px; color: var(--sub); flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.nv-tabs button { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 2px 12px; font-size: 12.5px; }
+.nv-tabs button.on { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); font-weight: 700; }
+
+.nv-top a { color: var(--accent); }
+#nvFolder code { word-break: break-all; }

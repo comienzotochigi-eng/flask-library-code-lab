@@ -1,0 +1,35 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   home.html:管理者ログイン画面(/admin/)
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   表示する関数:application/admin/views.py の login()
+   受け取る値  :form(LoginForm)
+
+   ■ 実行の流れ
+     ① GET /admin/                     ← login() が form(空の LoginForm)を渡す
+     ② 欄に入力して「ログイン」        ← username='taro'、password='abc1!' が POST で送られる
+     ③ login() が調べる                ← 合えば /admin/top へ。違えばこの画面に「認証不備です」 #}
+
+{# 土台の base.html を引き継ぐ #}
+{% extends "base.html" %}
+{# ここから endblock までが、土台の content の場所に入る #}
+{% block content %}
+    <h1>管理者ログイン</h1>
+    {# 入力欄を表示する部品を読み込む #}
+    {% from "_formhelpers.html" import render_field %}
+    {# method="POST":入力を送る / action:送り先 / novalidate:ブラウザの確認を止めて、サーバーのチェックを使う #}
+    <form method="POST" action="{{ url_for('admin.login') }}" novalidate>
+        {# hidden_tag():CSRF 対策の合言葉を、見えない欄として入れる #}
+        {{ form.hidden_tag() }}
+        {# ユーザー名とパスワードの欄 #}
+        {{ render_field(form.username) }}
+        {{ render_field(form.password) }}
+        {# 送信ボタン #}
+        {{ form.submit }}
+    </form>
+    {# 管理者登録画面へのリンク #}
+    <p>
+        アカウントをお持ちでない場合は、
+        <a href="{{ url_for('admin.register') }}">こちら</a>
+        から登録してください。
+    </p>
+{% endblock %}

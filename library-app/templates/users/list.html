@@ -1,0 +1,36 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   users/list.html:利用者の一覧(/users/)
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   表示する関数:application/users/views.py の user_list()
+   受け取る値  :users(利用者のリスト)
+
+   ■ 実行の流れ
+     users = [花子(id 1), 次郎(id 2)] のとき
+     ① for の1周目   ← user に花子が入る。編集の URL は /users/1/edit
+     ② for の2周目   ← user に次郎が入る。編集の URL は /users/2/edit #}
+
+{# 土台の base.html を引き継ぐ #}
+{% extends "base.html" %}
+{% block content %}
+    <h2>利用者一覧</h2>
+    {# 新規登録画面へのリンク #}
+    <p><a href="{{ url_for('users.new') }}">利用者を登録</a></p>
+    <table border="1">
+        {# 見出しの行 #}
+        <tr><th>ID</th><th>利用者</th><th>メールアドレス</th><th>操作</th></tr>
+        {# 利用者を1人ずつ user に入れて、1行ずつ表示する #}
+        {% for user in users %}
+        <tr>
+            <td>{{ user.user_id }}</td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+                {# user_id=user.user_id が URL の番号になる #}
+                <a href="{{ url_for('users.edit', user_id=user.user_id) }}">編集</a>
+                {# 削除。本を借りている利用者は、views.py で止める #}
+                <a href="{{ url_for('users.delete', user_id=user.user_id) }}">削除</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

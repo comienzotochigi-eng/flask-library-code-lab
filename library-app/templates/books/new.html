@@ -1,0 +1,33 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   books/new.html:本の新規登録(/books/new)
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   表示する関数:application/books/views.py の new()
+   受け取る値  :form(BookForm)
+
+   ■ 実行の流れ
+     ① GET /books/new                  ← new() が空の form を渡す
+     ② 買い物 / x / 小説 / 2 を入力して「登録」  ← POST で /books/new へ
+     ③ 成功                            ← /books/ へ移動して「本を登録しました」
+        失敗                           ← この画面の欄の下にエラー文が出る #}
+
+{# 土台の base.html を引き継ぐ #}
+{% extends "base.html" %}
+{% block content %}
+    <h2>本の新規登録</h2>
+    {# 入力欄を表示する部品を読み込む #}
+    {% from "_formhelpers.html" import render_field %}
+    {# 入力を /books/new へ送る。novalidate でサーバーのチェックを使う #}
+    <form method="POST" action="{{ url_for('books.new') }}" novalidate>
+        {# CSRF 対策の合言葉 #}
+        {{ form.hidden_tag() }}
+        {# 4つの欄。エラーは各欄の下に出る #}
+        {{ render_field(form.title) }}
+        {{ render_field(form.author) }}
+        {{ render_field(form.genre) }}
+        {{ render_field(form.stock) }}
+        {# 「登録」ボタン #}
+        {{ form.submit }}
+    </form>
+    {# 一覧へ戻る #}
+    <a href="{{ url_for('books.book_list') }}">戻る</a>
+{% endblock %}

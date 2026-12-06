@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Lab</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><b>Code Lab</b><span id="lessonTitle"></span></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="map"><i>1</i>全体像</button>
+      <button data-tab="steps"><i>2</i>作る順番</button>
+      <button data-tab="run"><i>3</i>動かして見る</button>
+      <button data-tab="break"><i>4</i>壊してみる</button>
+      <button data-tab="read"><i>5</i>コードを読む</button>
+    </nav>
+  </header>
+  <div id="body" class="body">
+    <aside id="framePane" class="frame-pane"></aside>
+    <section id="content" class="content"><p class="loading">読み込み中…</p></section>
+  </div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

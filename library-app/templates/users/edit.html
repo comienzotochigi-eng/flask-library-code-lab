@@ -1,0 +1,30 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   users/edit.html:利用者の編集(/users/番号/edit)
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   表示する関数:application/users/views.py の edit()
+   受け取る値  :form(今の値が入った UserForm)、user(編集中の利用者)
+
+   ■ 実行の流れ
+     ① GET /users/1/edit               ← edit(1) が form と user(花子)を渡す
+     ② 欄に今の値が出る                ← name 欄に '花子'、email 欄に 'h@a.com'
+     ③ url_for('users.edit', user_id=user.user_id)  ← '/users/1/edit'
+     ④ 名前を直して「登録」            ← 保存して /users/ へ移動 #}
+
+{# 土台の base.html を引き継ぐ #}
+{% extends "base.html" %}
+{% block content %}
+    <h2>利用者の編集</h2>
+    {# 入力欄を表示する部品を読み込む #}
+    {% from "_formhelpers.html" import render_field %}
+    {# 送り先には、編集中の利用者の番号が入る #}
+    <form method="POST" action="{{ url_for('users.edit', user_id=user.user_id) }}" novalidate>
+        {# CSRF 対策の合言葉 #}
+        {{ form.hidden_tag() }}
+        {{ render_field(form.name) }}
+        {{ render_field(form.email) }}
+        {# 「登録」ボタン #}
+        {{ form.submit }}
+    </form>
+    {# 一覧へ戻る #}
+    <a href="{{ url_for('users.user_list') }}">戻る</a>
+{% endblock %}

@@ -1,0 +1,52 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   base.html:全部の画面の土台
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   何をする:ログイン中の表示、メニュー、お知らせを、1か所にまとめる
+   なぜ    :各画面に同じ内容を書かなくてよい
+   使う所  :ほかの画面が {% extends "base.html" %} で引き継ぐ
+
+   ■ 実行の流れ
+     画面ができる流れ(taro がログイン中に本一覧を開く)
+     ① books/list.html の extends "base.html"      ← この土台が使われる
+     ② current_user.is_authenticated               ← True なので、メニューを表示
+     ③ current_user.adminname                      ← 'taro' → 「ログイン中:taroさん」
+     ④ block content                               ← list.html の中身が入る
+     ⑤ get_flashed_messages()                      ← 例:['本を登録しました'] が青い文字で出る #}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    {# 文字コードを UTF-8 にして、日本語を正しく表示する #}
+    <meta charset="UTF-8">
+    {# ブラウザのタブに出る名前 #}
+    <title>図書館貸出管理アプリ</title>
+</head>
+<body>
+    {# current_user.is_authenticated:ログイン中のときだけ、中を表示する #}
+    {% if current_user.is_authenticated %}
+        {# {{ }} は値を表示する。ログイン中の管理者のユーザー名を出す #}
+        ログイン中:{{ current_user.adminname }}さん
+        {# url_for('Blueprint名.関数名') で、移動先の URL を作る #}
+        <a href="{{ url_for('admin.logout') }}">ログアウト</a>
+        <h1>図書館貸出管理アプリ</h1>
+        {# メニュー。どの画面からでも移動できる #}
+        <nav>
+            <a href="{{ url_for('admin.top') }}">ホーム</a>|
+            <a href="{{ url_for('books.book_list') }}">本管理</a>|
+            <a href="{{ url_for('users.user_list') }}">利用者管理</a>|
+            <a href="{{ url_for('borrow.borrow_list') }}">貸出中一覧</a>|
+            <a href="{{ url_for('borrow.new') }}">新規貸出</a>
+        </nav>
+    {% endif %}
+
+    {# block content:各画面の中身が、ここに入る #}
+    {% block content %}{% endblock %}
+    <br>
+
+    {# get_flashed_messages():views.py の flash で預けたお知らせを、1つずつ表示する #}
+    {% for message in get_flashed_messages() %}
+    <div style="color: blue;">
+        {{ message }}
+    </div>
+    {% endfor %}
+</body>
+</html>

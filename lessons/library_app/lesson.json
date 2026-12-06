@@ -1,0 +1,541 @@
+{
+  "title": "図書館貸出管理アプリ",
+  "project": "../../library-app",
+  "entry": "app:app",
+  "seed": "seed.py",
+  "port": 5061,
+  "start": "/admin/",
+  "demo": {
+    "username": "demo",
+    "password": "demo1!"
+  },
+  "goal": {
+    "title": "このアプリで作るもの",
+    "text": "図書館の職員(管理者)がログインして、本と利用者を登録し、本の貸出・返却を管理するWebアプリです。",
+    "bullets": [
+      "管理者の登録・ログイン・ログアウト",
+      "本の一覧・登録・編集・削除(在庫数つき)",
+      "利用者の一覧・登録・編集・削除(メールの重複NG)",
+      "本の貸出(在庫が1つ減る・在庫0は貸せない)と、返却(在庫が1つ戻る)",
+      "ログインしていない人は、ログイン画面へ移動させられる"
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "s1",
+      "title": "ログインせずに貸出中一覧を開く",
+      "open": "/borrow/",
+      "goal": "ログインしていない人が、URLを直接開いたらどうなる?",
+      "steps": [
+        "左の画面で /borrow/ を開く",
+        "※ すでにログインしている場合は、先に /admin/logout を開いてログアウトしてください"
+      ],
+      "question": "ログインしていない状態で /borrow/ を開くと?",
+      "choices": [
+        "貸出中一覧が表示される",
+        "管理者ログイン画面に移動する",
+        "エラー画面(500)になる"
+      ],
+      "answer": 1,
+      "explain": "borrow_list() に付いている @login_required が「ログインしていない」と判断して、app.py の login_view(admin.login = /admin/)へ移動させます。",
+      "watch": "右の『いま起きたこと』で、/borrow/ が 302(移動)になり、続いて /admin/ が開かれます。1つ目では borrow_list() の本体(DB検索)まで進んでいません。"
+    },
+    {
+      "id": "s2",
+      "title": "管理者としてログインする",
+      "open": "/admin/",
+      "goal": "ログインボタンを押した後、サーバーでは何が起きる?",
+      "steps": [
+        "ユーザー名 demo / パスワード demo1! を入力",
+        "「ログイン」を押す"
+      ],
+      "question": "正しい情報でログインすると、どこへ移動する?",
+      "choices": [
+        "ログイン画面のまま",
+        "トップ画面(/admin/top)",
+        "貸出中一覧"
+      ],
+      "answer": 1,
+      "explain": "login() は、フォームに入力されたusernameを、データベース(adminテーブル)のadminnameと照合します。同じ名前があれば、check_password でパスワードを比べ、合っていれば login_user(user) してトップ画面へ redirect します。",
+      "watch": "POST /admin/ の 302 → GET /admin/top の2つのリクエストが並びます。SQL に SELECT ... FROM admin WHERE adminname = ? が出ます(パスワードの比較はSQLではなく、Pythonで行っています)。"
+    },
+    {
+      "id": "s3",
+      "title": "本を1冊貸し出す",
+      "open": "/borrow/new",
+      "goal": "貸出ボタンを押すと、DBの何が変わる?",
+      "steps": [
+        "先にログインしておく(demo / demo1!)",
+        "利用者「山田太郎」、本「吾輩は猫である」を選ぶ",
+        "「貸出」を押す",
+        "そのあと /books/ を開いて、在庫を見る"
+      ],
+      "question": "貸出を1件登録すると、DBはどうなる?",
+      "choices": [
+        "borrows に1行増えるだけ",
+        "borrows に1行増え、books の在庫も1つ減る",
+        "books の在庫だけ減る"
+      ],
+      "answer": 1,
+      "explain": "new() は、Borrows を1行 add し、book.stock -= 1 で在庫を減らし、最後に commit で2つの変更をまとめて確定します。",
+      "watch": "SQLの欄に INSERT INTO borrows と UPDATE books SET stock=? が並び、そのあと COMMIT が出ます。2つの変更が、1回の COMMIT で確定しています。"
+    },
+    {
+      "id": "s4",
+      "title": "在庫が0の本を貸し出してみる",
+      "open": "/borrow/new",
+      "goal": "入力チェック(バリデータ)は、どこで働く?",
+      "steps": [
+        "利用者は誰でもよい",
+        "本「銀河鉄道の夜(在庫:0)」を選ぶ",
+        "「貸出」を押す"
+      ],
+      "question": "在庫0の本を選んで貸出を押すと?",
+      "choices": [
+        "貸し出せる(在庫が -1 になる)",
+        "エラーメッセージが出て、貸し出されない"
+      ],
+      "answer": 1,
+      "explain": "forms.py の BorrowForm.validate_book_id() が、在庫が0以下なら ValidationError にします。validate_on_submit() が False になるので、貸出の処理には進まず、同じ画面がエラー付きで表示されます。",
+      "watch": "右の記録で validate_book_id が呼ばれていること、INSERT INTO borrows が出ないこと、ステータスが 302 ではなく 200(同じ画面の出し直し)であることを確認してください。"
+    },
+    {
+      "id": "s5",
+      "title": "貸した本を返却する",
+      "open": "/borrow/",
+      "goal": "返却すると、貸出の記録はどうなる?",
+      "steps": [
+        "(s3 で貸し出した後で)/borrow/ を開く",
+        "貸出中の行の「返却」を押す"
+      ],
+      "question": "返却すると、borrows の行はどうなる?",
+      "choices": [
+        "行が削除される",
+        "返却日が入る(行は残る)"
+      ],
+      "answer": 1,
+      "explain": "return_book() は、行を消さずに returned_date に「いま」を入れ、本の在庫を1つ戻します。貸出中 = 返却日が空の行、なので、返却日が入った行は一覧から消えます。記録は残るので、「いつ借りて、いつ返したか」の履歴になります。",
+      "watch": "SQLの欄に UPDATE borrows SET returned_date=? と UPDATE books SET stock=? が出ます。DELETE は出ません。"
+    },
+    {
+      "id": "s6",
+      "title": "同じメールの利用者を登録する",
+      "open": "/users/new",
+      "goal": "重複チェックのしくみを見る",
+      "steps": [
+        "名前は何でもよい",
+        "メールに yamada@example.com(すでにいる山田太郎と同じ)を入れる",
+        "「登録」を押す"
+      ],
+      "question": "すでにあるメールアドレスで登録しようとすると?",
+      "choices": [
+        "2人目として登録される",
+        "エラーメッセージが出て、登録されない"
+      ],
+      "answer": 1,
+      "explain": "users/forms.py の UserForm.validate_email() が、DBに同じメールの人がいればエラーにします。",
+      "watch": "SQLに SELECT ... FROM users WHERE users.email = ? が出ます。INSERT は出ません。"
+    }
+  ],
+  "mutations": [
+    {
+      "id": "m1",
+      "title": "db.String の S を小文字にする",
+      "file": "models.py",
+      "find": "title = db.Column(db.String, nullable=False)",
+      "replace": "title = db.Column(db.string, nullable=False)",
+      "question": "models.py の db.String を db.string(小文字)にすると?",
+      "choices": [
+        "タイトルが小文字で保存される",
+        "アプリが起動しない",
+        "起動はするが、本を登録するときにエラーになる"
+      ],
+      "answer": 1,
+      "result": "models.py は、アプリの起動時に読み込まれます。db.string は存在しないので、その時点で AttributeError になり、起動しません。",
+      "why": "Python は大文字と小文字を区別します。エラーメッセージの最後の行に、何が無いかが書いてあります。",
+      "how": [
+        "「この変更で動かす」を押す",
+        "左に起動エラーが表示されます。いちばん下の行を読んでみましょう"
+      ]
+    },
+    {
+      "id": "m2",
+      "title": "貸出で、在庫を減らす行を消す",
+      "file": "application/borrow/views.py",
+      "find": "        book = Books.query.get(form.book_id.data)\n        book.stock -= 1",
+      "replace": "        pass",
+      "question": "貸出の処理から「在庫を1つ減らす」行を消すと?",
+      "choices": [
+        "エラーになる",
+        "貸出は成功するが、在庫が減らない",
+        "貸出できなくなる"
+      ],
+      "answer": 1,
+      "result": "エラーは出ません。borrows には記録が増えますが、books の在庫は変わらないので、在庫の数字と実際の貸出がずれていきます。",
+      "why": "「貸出」は、borrows に記録を足すことと、在庫を減らすことの2つで1セットです。片方が抜けても、エラーにはならないので、気づきにくい不具合になります。",
+      "how": [
+        "「この変更で動かす」を押す",
+        "ログイン(demo / demo1!)して、本を1冊貸し出す",
+        "/books/ で在庫が減っていないことを確認する。SQLの欄に UPDATE books が出ていないことも見る"
+      ]
+    },
+    {
+      "id": "m3",
+      "title": "貸出の commit を消す",
+      "file": "application/borrow/views.py",
+      "find": "        db.session.commit()\n",
+      "replace": "        pass\n",
+      "question": "貸出の db.session.commit() を消すと?",
+      "choices": [
+        "エラーになる",
+        "「貸出しました」と出るが、貸出中一覧に出てこない",
+        "何も変わらない"
+      ],
+      "answer": 1,
+      "result": "add や在庫の変更は「準備」で、commit で確定して初めてDBに書き込まれます。commit が無いので、お知らせだけ出て、DBには何も残りません。",
+      "why": "DBへの変更は commit で確定します。add / 値の変更は、確定するまでは仮の状態です。",
+      "how": [
+        "「この変更で動かす」を押す",
+        "ログインして、本を1冊貸し出す",
+        "SQLの欄に COMMIT が出ないこと、貸出中一覧が空のままであることを確認する"
+      ]
+    },
+    {
+      "id": "m4",
+      "title": "在庫チェックを消す",
+      "file": "application/borrow/forms.py",
+      "find": "if book is None or book.stock <= 0:",
+      "replace": "if book is None:",
+      "question": "validate_book_id の「在庫が0以下」の判定を消すと、在庫0の本を貸出すと?",
+      "choices": [
+        "それでもエラーになる",
+        "貸し出せてしまい、在庫が -1 になる"
+      ],
+      "answer": 1,
+      "result": "入力チェックが無くなり、在庫0の本も貸し出せます。そのあと stock -= 1 が行われて、在庫が -1 になります。",
+      "why": "入力チェック(バリデータ)は、「おかしなデータをDBに入れない」ための門番です。門番がいないと、後の処理がそのまま進んでしまいます。",
+      "how": [
+        "「この変更で動かす」を押す",
+        "ログインして、本「銀河鉄道の夜(在庫:0)」を貸し出す",
+        "/books/ で、在庫が -1 になっていることを確認する"
+      ]
+    },
+    {
+      "id": "m5",
+      "title": "返却済みかの判定を外す",
+      "file": "application/borrow/views.py",
+      "find": "    if borrow.returned_date is None:",
+      "replace": "    if True:",
+      "question": "返却のURLを2回続けて開くと(戻る・再読み込みなど)、在庫は?",
+      "choices": [
+        "1回分だけ増える",
+        "2回分増える(貸していない分まで増える)"
+      ],
+      "answer": 1,
+      "result": "「すでに返却済みなら何もしない」という判定が無いので、開くたびに在庫が +1 されます。",
+      "why": "URLは、何度でも開けます。「同じ操作を2回されても困らないか」を考えて、判定を入れておきます。",
+      "how": [
+        "「この変更で動かす」を押す",
+        "ログインして、本を1冊貸し出す",
+        "/borrow/ で返却を押し、ブラウザの「戻る」→ もう一度同じ返却のURLを開く",
+        "/books/ で在庫を確認する"
+      ]
+    },
+    {
+      "id": "m6",
+      "title": "貸出中一覧の @login_required を消す",
+      "file": "application/borrow/views.py",
+      "find": "@borrow_bp.route(\"/\")\n@login_required\ndef borrow_list",
+      "replace": "@borrow_bp.route(\"/\")\ndef borrow_list",
+      "question": "ログインしていない人が /borrow/ を開くと?",
+      "choices": [
+        "ログイン画面に移動する",
+        "貸出中一覧が表示される",
+        "エラーになる"
+      ],
+      "answer": 1,
+      "result": "@login_required が無いので、誰でも開けます。画面にある利用者名や貸出日が、ログインしていない人にも見えてしまいます。",
+      "why": "「ログインが必要」は、画面ごとに @login_required を付けて決めます。付け忘れた画面は、URLを知っていれば誰でも開けます。",
+      "how": [
+        "「この変更で動かす」を押す",
+        "ログインしていない状態で /borrow/ を開く"
+      ]
+    },
+    {
+      "id": "m7",
+      "title": "app.py で books_bp の登録を忘れる",
+      "file": "app.py",
+      "find": "app.register_blueprint(books_bp)\n",
+      "replace": "",
+      "question": "app.py の register_blueprint(books_bp) を消すと?",
+      "choices": [
+        "アプリが起動しない",
+        "起動する。ログインすると、メニューを作るところでエラーになる",
+        "何も変わらない"
+      ],
+      "answer": 1,
+      "result": "起動はできます。しかしログイン後の画面は、base.html のメニューで url_for('books.book_list') を使うので、その名前が見つからず BuildError になります。",
+      "why": "Blueprint は、登録して初めて使えます。登録が無いと、その URL も、url_for で作るリンクも、使えません。url_for の名前の確認は、画面を開いた時に行われます。",
+      "how": [
+        "「この変更で動かす」を押す",
+        "ログイン(demo / demo1!)する",
+        "エラー画面の最後の行(BuildError)を読む"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "l1",
+      "short": "models/config",
+      "title": "テーブルの設計図(models.py)と設定(config.py)",
+      "label": "models.py と config.py だけ",
+      "summary": "まず、データの形(4つのテーブル)と、設定(DBの場所・SECRET_KEY)を書きます。まだ動かす入口(app.py)が無いので、起動できません。",
+      "why": [
+        "【やったこと】models.py に Admin(管理者)・User(利用者)・Books(本)・Borrows(貸出)の4つのテーブルを書いた。config.py に設定を書いた。",
+        "【なぜ】アプリは「何のデータを扱うか」が決まらないと作れない。最初にデータの形を決める。",
+        "【つながり】Borrows は user_id と book_id(外部キー)で、利用者と本を結びつける。relationship で、borrow.user.name のように直接たどれる。"
+      ],
+      "changes": [
+        {
+          "file": "models.py",
+          "project": true
+        },
+        {
+          "file": "config.py",
+          "project": true
+        }
+      ],
+      "focus": []
+    },
+    {
+      "id": "l2",
+      "short": "admin(フォーム/ビュー/画面)",
+      "title": "管理者のログイン・登録(admin Blueprint)を作る",
+      "label": "admin を作った直後",
+      "summary": "ログイン・ログアウト・管理者登録の、フォーム・ビュー・画面を作ります。app.py にはまだ登録していないので、アプリは起動しません。",
+      "why": [
+        "【やったこと】application/admin/ に forms.py(入力チェック)と views.py(URLごとの処理)、画面の HTML を作った。",
+        "【なぜ】図書館の職員だけが使うアプリなので、最初にログインの仕組みを作る。",
+        "【注意】Blueprint('admin') は部品。app.py で register_blueprint するまで、URLは使えない。"
+      ],
+      "changes": [
+        {
+          "file": "application/admin/forms.py",
+          "project": true
+        },
+        {
+          "file": "application/admin/views.py",
+          "project": true
+        },
+        {
+          "file": "templates/_formhelpers.html",
+          "project": true
+        },
+        {
+          "file": "templates/home.html",
+          "project": true
+        },
+        {
+          "file": "templates/top.html",
+          "project": true
+        },
+        {
+          "file": "templates/admin/adminregister_form.html",
+          "project": true
+        },
+        {
+          "file": "templates/base.html",
+          "project": true,
+          "drop": [
+            "books.book_list",
+            "users.user_list",
+            "borrow.borrow_list",
+            "borrow.new"
+          ]
+        }
+      ],
+      "focus": []
+    },
+    {
+      "id": "l3",
+      "short": "app.py(入口)",
+      "title": "app.py で全部をつなぐ(ここで起動する)",
+      "label": "app.py を作った直後",
+      "summary": "Flask アプリを作り、設定・DB・ログイン管理・admin Blueprint をつなぎます。ここで初めて起動し、ログインできるようになります。",
+      "why": [
+        "【やったこと】Flask(__name__) を作り、config を読み、db.init_app(app)、register_blueprint(admin_bp)、LoginManager の設定をした。",
+        "【なぜ】models・forms・views は、それぞれ単独では動かない。app.py が1つのアプリにまとめる。",
+        "【つながり】login_manager.login_view = 'admin.login' により、ログインしていない人は /admin/ へ移動させられる。/ を開いても /admin/ へ redirect される。"
+      ],
+      "changes": [
+        {
+          "file": "app.py",
+          "project": true,
+          "drop": [
+            "books_bp",
+            "borrow_bp",
+            "users_bp"
+          ]
+        }
+      ],
+      "focus": [
+        "/",
+        "/admin/",
+        "/admin/register"
+      ]
+    },
+    {
+      "id": "l4",
+      "short": "books(本の管理)",
+      "title": "本の管理(books Blueprint)を足す",
+      "label": "books を足した直後",
+      "summary": "本の一覧・登録・編集・削除を足します。app.py で登録して、はじめて /books/ が使えます。",
+      "why": [
+        "【やったこと】application/books/ と、画面(books/list・new・edit)を作り、app.py に books_bp の読み込みと登録を足した。",
+        "【なぜ】貸出の前に、貸し出す本のデータが必要。",
+        "【つながり】base.html のメニューにも、本管理へのリンクが足される(url_for('books.book_list'))。"
+      ],
+      "changes": [
+        {
+          "file": "application/books/forms.py",
+          "project": true
+        },
+        {
+          "file": "application/books/views.py",
+          "project": true
+        },
+        {
+          "file": "templates/books/list.html",
+          "project": true
+        },
+        {
+          "file": "templates/books/new.html",
+          "project": true
+        },
+        {
+          "file": "templates/books/edit.html",
+          "project": true
+        },
+        {
+          "file": "app.py",
+          "project": true,
+          "drop": [
+            "borrow_bp",
+            "users_bp"
+          ]
+        },
+        {
+          "file": "templates/base.html",
+          "project": true,
+          "drop": [
+            "users.user_list",
+            "borrow.borrow_list",
+            "borrow.new"
+          ]
+        }
+      ],
+      "focus": [
+        "/books/",
+        "/admin/"
+      ]
+    },
+    {
+      "id": "l5",
+      "short": "users(利用者の管理)",
+      "title": "利用者の管理(users Blueprint)を足す",
+      "label": "users を足した直後",
+      "summary": "利用者の一覧・登録・編集・削除を足します。メールアドレスの重複チェックもここで入ります。",
+      "why": [
+        "【やったこと】application/users/ と、画面(users/list・new・edit)を作り、app.py に登録した。",
+        "【なぜ】貸出には「だれが借りるか」が必要。",
+        "【つながり】forms.py の validate_email は、同じメールの人がいるとエラーにする。編集のときは自分自身を除く(user_id を渡している)。"
+      ],
+      "changes": [
+        {
+          "file": "application/users/forms.py",
+          "project": true
+        },
+        {
+          "file": "application/users/views.py",
+          "project": true
+        },
+        {
+          "file": "templates/users/list.html",
+          "project": true
+        },
+        {
+          "file": "templates/users/new.html",
+          "project": true
+        },
+        {
+          "file": "templates/users/edit.html",
+          "project": true
+        },
+        {
+          "file": "app.py",
+          "project": true,
+          "drop": [
+            "borrow_bp"
+          ]
+        },
+        {
+          "file": "templates/base.html",
+          "project": true,
+          "drop": [
+            "borrow.borrow_list",
+            "borrow.new"
+          ]
+        }
+      ],
+      "focus": [
+        "/books/",
+        "/users/",
+        "/admin/"
+      ]
+    },
+    {
+      "id": "l6",
+      "short": "borrow(貸出・返却)",
+      "title": "貸出・返却(borrow Blueprint)を足して完成",
+      "label": "完成形",
+      "summary": "貸出中一覧・新規貸出・返却を足します。貸出で在庫が減り、返却で在庫が戻る、というこのアプリの中心の処理です。",
+      "why": [
+        "【やったこと】application/borrow/ と画面(borrow/active・new)を作り、app.py に登録した。メニューにも「貸出中一覧」「新規貸出」を足した。",
+        "【なぜ】貸出は、borrows に1行足す + books の在庫を1つ減らす、の2つを同時に行う。db.session.commit() で、まとめて確定する。",
+        "【つながり】貸出中 = 返却日(returned_date)がまだ空の行。在庫0の本は、forms.py の validate_book_id が止める。"
+      ],
+      "changes": [
+        {
+          "file": "application/borrow/forms.py",
+          "project": true
+        },
+        {
+          "file": "application/borrow/views.py",
+          "project": true
+        },
+        {
+          "file": "templates/borrow/active.html",
+          "project": true
+        },
+        {
+          "file": "templates/borrow/new.html",
+          "project": true
+        },
+        {
+          "file": "app.py",
+          "project": true
+        },
+        {
+          "file": "templates/base.html",
+          "project": true
+        }
+      ],
+      "focus": [
+        "/books/",
+        "/users/",
+        "/borrow/",
+        "/borrow/new"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+instance/
+*.sqlite
+.venv/
+.vscode/
+# Code Lab が動くときに作るもの
+.sandbox*
+probe.tmp.json
+# 自分で書いたコードを置くフォルダ
+workspace/

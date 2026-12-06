@@ -1,0 +1,33 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   borrow/new.html:新規貸出(/borrow/new)
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   表示する関数:application/borrow/views.py の new()
+   受け取る値  :form(選択肢が入った BorrowForm)
+
+   ■ 実行の流れ
+     ① GET /borrow/new                 ← new() が選択肢を入れた form を渡す
+     ② 利用者の欄                      ← 花子(送る値は 1)
+        本の欄                         ← 買い物（在庫:2）(送る値は 1)
+     ③ 「貸出」を押す                  ← user_id='1'、book_id='1' が POST で送られる
+     ④ 成功                            ← /borrow/ へ移動して「貸出しました」
+        在庫 0 の本                    ← この画面にエラー文が出る #}
+
+{# 土台の base.html を引き継ぐ #}
+{% extends "base.html" %}
+{% block content %}
+    <h2>新規貸出</h2>
+    {# 入力欄を表示する部品を読み込む #}
+    {% from "_formhelpers.html" import render_field %}
+    {# 選んだ内容を /borrow/new へ送る #}
+    <form method="POST" action="{{ url_for('borrow.new') }}" novalidate>
+        {# CSRF 対策の合言葉 #}
+        {{ form.hidden_tag() }}
+        {# 利用者と本を選ぶ欄 #}
+        {{ render_field(form.user_id) }}
+        {{ render_field(form.book_id) }}
+        {# 「貸出」ボタン #}
+        {{ form.submit }}
+    </form>
+    {# 貸出中一覧へ戻る #}
+    <a href="{{ url_for('borrow.borrow_list') }}">戻る</a>
+{% endblock %}

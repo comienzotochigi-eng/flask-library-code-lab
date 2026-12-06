@@ -1,0 +1,31 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   users/new.html:利用者の新規登録(/users/new)
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   表示する関数:application/users/views.py の new()
+   受け取る値  :form(UserForm)
+
+   ■ 実行の流れ
+     ① GET /users/new                  ← new() が空の form を渡す
+     ② 花子 / h@a.com を入力して「登録」  ← POST で /users/new へ
+     ③ 成功                            ← /users/ へ移動して「利用者を登録しました」
+        失敗(形式の誤り、重複)       ← この画面の欄の下にエラー文が出る #}
+
+{# 土台の base.html を引き継ぐ #}
+{% extends "base.html" %}
+{% block content %}
+    <h2>利用者の新規登録</h2>
+    {# 入力欄を表示する部品を読み込む #}
+    {% from "_formhelpers.html" import render_field %}
+    {# 入力を /users/new へ送る。novalidate でサーバーのチェックを使う #}
+    <form method="POST" action="{{ url_for('users.new') }}" novalidate>
+        {# CSRF 対策の合言葉 #}
+        {{ form.hidden_tag() }}
+        {# 名前とメールの欄。エラーは各欄の下に出る #}
+        {{ render_field(form.name) }}
+        {{ render_field(form.email) }}
+        {# 「登録」ボタン #}
+        {{ form.submit }}
+    </form>
+    {# 一覧へ戻る #}
+    <a href="{{ url_for('users.user_list') }}">戻る</a>
+{% endblock %}

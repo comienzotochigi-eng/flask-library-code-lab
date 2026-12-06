@@ -1,0 +1,30 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   _formhelpers.html:入力欄を表示する部品
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   何をする:欄の見出し、入力欄、エラー文を、まとめて表示する
+   なぜ    :どの画面の欄も同じ形なので、1か所に書く
+   使う所  :入力のある画面が render_field を読み込んで使う
+
+   ■ 実行の流れ
+     render_field(form.title) を表示するとき
+     ① field に form.title が入る
+     ② field.label                 ← 「タイトル：」の見出し
+     ③ field()                     ← 入力欄の input タグ。value には今の値(例 '買い物')
+     ④ field.errors                ← 例:['タイトルは必須入力です']。空のリストなら何も出ない
+     ⑤ for error in field.errors   ← エラー文を1つずつ li にする #}
+
+{# macro:HTML の部品を作る(関数のようなもの)。render_field(欄) と書いて呼び出す #}
+{% macro render_field(field) %}
+    {# 欄の見出し(例:タイトル：) #}
+    <dt>{{ field.label }}</dt>
+    {# 入力欄。safe は組み込みフィルターで、HTML のタグを文字にせず、そのまま表示する #}
+    <dd>{{ field(**kwargs)| safe }}</dd>
+    {# この欄にエラーがあれば、1つずつ表示する #}
+    {% if field.errors %}
+        <ul class="text-danger">
+            {% for error in field.errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endmacro %}

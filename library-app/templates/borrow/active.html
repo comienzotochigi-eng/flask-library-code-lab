@@ -1,0 +1,38 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   borrow/active.html:貸出中の一覧(/borrow/)
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   表示する関数:application/borrow/views.py の borrow_list()
+   受け取る値  :borrows(返却されていない貸出のリスト)
+
+   ■ 実行の流れ
+     borrows = [貸出 1(花子が本 1 を借りた)] のとき
+     ① for の1周目                     ← borrow に貸出 1 が入る
+     ② borrow.user.name                ← '花子'
+     ③ borrow.book.title               ← '買い物'
+     ④ borrow.borrowed_date|format_datetime  ← 例:'2026/11/27 19:49'
+     ⑤ 返却の URL                      ← /borrow/1/return #}
+
+{# 土台の base.html を引き継ぐ #}
+{% extends "base.html" %}
+{% block content %}
+    <h2>貸出中一覧</h2>
+    <table border="1">
+        {# 見出しの行 #}
+        <tr><th>ID</th><th>利用者</th><th>本</th><th>貸出日</th><th>返却</th></tr>
+        {# 貸出を1件ずつ borrow に入れて、1行ずつ表示する #}
+        {% for borrow in borrows %}
+        <tr>
+            <td>{{ borrow.borrows_id }}</td>
+            {# models.py のリレーションで、利用者の名前と本のタイトルをたどる #}
+            <td>{{ borrow.user.name }}</td>
+            <td>{{ borrow.book.title }}</td>
+            {# format_datetime は app.py の自作フィルター(例:2026/11/27 19:49) #}
+            <td>{{ borrow.borrowed_date|format_datetime }}</td>
+            <td>
+                {# この貸出の番号を付けて、返却の URL を作る #}
+                <a href="{{ url_for('borrow.return_book', borrows_id=borrow.borrows_id) }}">返却</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

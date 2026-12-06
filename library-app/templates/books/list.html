@@ -1,0 +1,40 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   books/list.html:本の一覧(/books/)
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   表示する関数:application/books/views.py の book_list()
+   受け取る値  :books(本のリスト)
+
+   ■ 実行の流れ
+     books = [本 1「買い物」, 本 2「会議」] のとき
+     ① for の1周目   ← book に本 1 が入る。book.title は '買い物'、編集の URL は /books/1/edit
+     ② for の2周目   ← book に本 2 が入る。book.title は '会議'、編集の URL は /books/2/edit
+     ③ endfor        ← 全部表示したら終わる #}
+
+{# 土台の base.html を引き継ぐ #}
+{% extends "base.html" %}
+{% block content %}
+    <h2>本一覧</h2>
+    {# 新規登録画面へのリンク #}
+    <p><a href="{{ url_for('books.new') }}">新しい本を登録</a></p>
+    {# 表。border="1" で線を付ける #}
+    <table border="1">
+        {# 見出しの行 #}
+        <tr><th>ID</th><th>タイトル</th><th>著者</th><th>ジャンル</th><th>在庫</th><th>操作</th></tr>
+        {# 本を1冊ずつ book に入れて、1行ずつ表示する #}
+        {% for book in books %}
+        <tr>
+            <td>{{ book.book_id }}</td>
+            <td>{{ book.title }}</td>
+            <td>{{ book.author }}</td>
+            <td>{{ book.genre }}</td>
+            <td>{{ book.stock }}</td>
+            <td>
+                {# book_id=book.book_id が URL の番号になる(本 1 なら /books/1/edit) #}
+                <a href="{{ url_for('books.edit', book_id=book.book_id) }}">編集</a>
+                {# 削除。貸出中の本は、views.py で止める #}
+                <a href="{{ url_for('books.delete', book_id=book.book_id) }}">削除</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

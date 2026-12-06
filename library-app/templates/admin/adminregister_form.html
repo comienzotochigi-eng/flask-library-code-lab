@@ -1,0 +1,35 @@
+{# ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   adminregister_form.html:管理者登録画面(/admin/register)
+   ＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝＝
+   表示する関数:application/admin/views.py の register()
+   受け取る値  :form(SignUpForm)
+
+   ■ 実行の流れ
+     ① GET /admin/register             ← register() が form(空の SignUpForm)を渡す
+     ② 「サインアップ」を押す          ← username='taro'、password='abc1!' が POST で送られる
+     ③ 成功                            ← /admin/ へ移動して「管理者を登録しました」
+        失敗(名前の重複など)          ← この画面の欄の下にエラー文が出る #}
+
+{# 土台の base.html を引き継ぐ #}
+{% extends "base.html" %}
+{% block content %}
+    <h1>管理者登録</h1>
+    {# 入力欄を表示する部品を読み込む #}
+    {% from "_formhelpers.html" import render_field %}
+    {# 入力を /admin/register へ送る。novalidate でサーバーのチェックを使う #}
+    <form method="POST" action="{{ url_for('admin.register') }}" novalidate>
+        {# CSRF 対策の合言葉 #}
+        {{ form.hidden_tag() }}
+        {{ render_field(form.username) }}
+        {{ render_field(form.password) }}
+        <br>
+        {# 「サインアップ」ボタン #}
+        {{ form.submit }}
+    </form>
+    {# ログイン画面へ戻るリンク #}
+    <p>
+        アカウントをお持ちの場合は、
+        <a href="{{ url_for('admin.login') }}">こちら</a>
+        からログインしてください。
+    </p>
+{% endblock %}

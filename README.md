@@ -236,5 +236,5 @@ python tests/check_library.py
 
 ## 生成 AI の利用
 
-このアプリと、`library-app/` の解説コメントは、生成 AI(Claude Code)を使って作成しました。
+このアプリと、`library-app/` のコードと解説コメントは、生成 AI(Claude Code)を使って作成しました。
 困りごとの整理、必要な機能の指定、実際に触っての確認と改善の指示は、私が行っています。
